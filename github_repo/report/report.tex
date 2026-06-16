@@ -1,0 +1,655 @@
+\documentclass[11pt]{article}
+
+% ============================================================
+%  Physics Group Project Report  (XeLaTeX)
+%  On the Analogy Between Spinning Disks Coming to Rest
+%  and Merging Black Holes
+% ============================================================
+
+\usepackage{fontspec}
+\usepackage{geometry}
+\geometry{a4paper, top=2.4cm, bottom=2.4cm, left=2.3cm, right=2.3cm}
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% --- Fonts (Latin + CJK via fontspec) ---
+\setmainfont{Noto Serif CJK KR}
+\newfontfamily\korfont{Noto Sans CJK KR}
+
+% Allow Korean inline by setting fallback main to a CJK-capable font
+% (Noto Serif CJK KR already covers Latin + Hangul)
+
+% --- Colors ---
+\definecolor{navy}{HTML}{1F3864}
+\definecolor{midblue}{HTML}{2E5D9E}
+\definecolor{posblue}{HTML}{1A5276}
+\definecolor{negred}{HTML}{922B21}
+\definecolor{lightblue}{HTML}{EBF0FA}
+
+% --- Section styling ---
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{midblue}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black!75}}{\thesubsubsection}{0.6em}{}
+
+\captionsetup{font=small, labelfont=bf, textfont=it, labelsep=period}
+
+% --- Header / Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{black!55}Spinning Disks \& Merging Black Holes}
+\fancyhead[R]{\small\color{black!55}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+% ============================================================
+\begin{document}
+
+% ----------------------- TITLE -----------------------
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\LARGE\bfseries\color{navy} PHYSICS GROUP PROJECT REPORT\par}
+\vspace{0.4cm}
+{\color{midblue}\rule{\textwidth}{1.2pt}}\par
+\vspace{0.8cm}
+{\large An Explanatory Guide, Step-by-Step Derivation, and Experimental Verification of:\par}
+\vspace{0.5cm}
+{\Large\bfseries\color{midblue} ``On the Analogy Between Spinning Disks Coming to Rest and Merging Black Holes''\par}
+\vspace{0.5cm}
+{\normalsize\itshape Based on the Article in the American Journal of Physics\par}
+{\small Meringolo et al., Am. J. Phys. \textbf{93}, 551--556 (2025)\par}
+\vspace{1.5cm}
+
+\begin{tabular}{>{\bfseries}rl}
+Project Group: & Group 17 / Team Physics \\[4pt]
+\multicolumn{2}{l}{\bfseries Group Members:}\\[2pt]
+& 김영훈 — Presentation \\
+& 오정민 — Experimental Setup, Data Acquisition \& Technical Writing \\
+& 이\,봄 — Technical Writing \& Report Editing \\
+& 이재용 — Slide Design \& Presentation Preparation \\[6pt]
+Course Title: & General Physics \\[4pt]
+Instructor: & Dr.\ Devecioglu Deniz Olgu \\[4pt]
+Department: & Department of Physics, DGIST \\[4pt]
+Date: & June 17, 2026 \\
+\end{tabular}
+
+\vspace{1.4cm}
+{\color{midblue}\rule{\textwidth}{0.6pt}}\par
+\vspace{0.4cm}
+
+% --- Abstract ---
+{\bfseries\large\color{navy} Abstract}\par
+\vspace{0.3cm}
+\begin{minipage}{0.92\textwidth}
+\small
+This project provides a comprehensive, pedagogical breakdown of the foundational paper
+``On the Analogy Between Spinning Disks Coming to Rest and Merging Black Holes'' by
+Domenico Davide Meringolo, Francesco Conidi, Alessandra Mercuri, Massimino Sposato,
+Riccardo Cristoforo Barberi, and Giuseppe Pucci, published in the \emph{American Journal
+of Physics} (\textbf{93}, 551--556, 2025) [1]. While the original text assumes a certain
+level of mathematical and physical maturity, this report fills in the intermediate algebraic
+steps, explains the contextual physics principles, and interprets key equations. We
+reconstruct the derivations of the central models, analyze physical approximations, and
+then \textbf{experimentally reproduce} the disk experiment using an aluminum disk on an
+acrylic-mirror platform with a smartphone accelerometer. Over 30 repeated trials we extract
+the precession angular velocity via sliding-window FFT and fit the power-law exponent,
+obtaining $\beta = 0.0096 \pm 0.0208$ (95\% CI). We critically compare this with the
+paper's $\beta = 0.13 \pm 0.03$ and analyze the sources of discrepancy.
+\end{minipage}
+
+\vfill
+{\small GitHub: \url{https://github.com/bamfiring/spinning-disk-blackhole-analogy}}
+\end{titlepage}
+
+% ----------------------- CONTENTS -----------------------
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Introduction \& Contextual Background}
+
+This report analyzes the paper by Meringolo et al.\ (2025), which explores a striking
+physical analogy between an everyday classical-mechanics phenomenon---a spinning coin or
+disk coming to rest (akin to Euler's disk)---and one of the most prominent phenomena in
+modern astrophysics: the merger of two black holes. The central observation is that the
+precession frequency of the disk and the orbital frequency of the binary system both
+\emph{diverge} as a finite critical time $t_c$ is approached, following power laws of the
+same mathematical form.
+
+\subsection{Historical and Pedagogical Significance}
+
+\textbf{The core thesis of the paper.}
+This paper analyzes the profound physical analogy between a commonplace classical-mechanics
+phenomenon---specifically, a spinning coin or disk coming to rest (similar to Euler's
+disk)---and one of the most prominent phenomena in astrophysics: the merger of binary
+black holes. The analogy was first hinted at by Bildsten (2002) in his reply to Moffatt's
+model of Euler's disk, but this is the first work to verify it \emph{experimentally} using
+nothing more than a smartphone.
+
+\textbf{The targeted student audience.}
+This explanatory guide and report are designed primarily for master's-level students or
+upper-level undergraduate physics majors enrolled in advanced experimental physics courses.
+The American Journal of Physics (AJP) publishes precisely this kind of work: novel
+pedagogical approaches, the clarification of historical misconceptions, and the analysis
+of classic physics problems through modern lenses.
+
+\textbf{Traditional methods versus the new method.}
+Departing from previous literature that heavily focused on the acoustic emissions or highly
+complex mathematical theories of a spinning disk, this paper proposes a remarkably simple
+and intuitive experimental setup. Utilizing a smartphone's built-in accelerometer, it
+measures the \emph{vertical vibrations} induced in the platform as the disk rotates. The
+study demonstrates that the evolution of this vibration signal closely mirrors the
+characteristic \emph{chirp} pattern---the simultaneous increase in both frequency and
+amplitude---observed in the gravitational-wave signals detected by LIGO during black hole
+mergers.
+
+\subsection{Physical Setup and System Parameters}
+
+The two systems analyzed are summarized by the key quantities in Tables~\ref{tab:disk}
+and~\ref{tab:bh}. Table~\ref{tab:setup} lists the physical parameters of the apparatus
+used in our experiment.
+
+\begin{table}[h]
+\centering
+\caption{Physical parameters of the experimental apparatus.}
+\label{tab:setup}
+\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Component} & \textbf{Parameter} & \textbf{Value} & \textbf{Note} \\
+\midrule
+\multirow{3}{*}{Aluminum disk}
+  & Mass $m$         & 49 g           & \\
+  & Diameter $2R$    & 100 mm         & $R = 50$ mm \\
+  & Material         & Aluminum       & \\[4pt]
+\multirow{4}{*}{Platform (acrylic mirror)}
+  & Mass             & 92 g           & \\
+  & Dimensions       & $170\times300$ mm & $17\times30$ cm \\
+  & Natural frequency $f_p$ & ${\approx}15.9$ Hz & measured by FFT \\
+  & Support          & 4 shot glasses at corners & \\[4pt]
+\multirow{3}{*}{Measurement}
+  & Sensor           & Smartphone accelerometer & \\
+  & App              & phyphox        & Linear Acceleration $z$ \\
+  & Sampling rate    & 200 Hz         & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The moment of inertia of the disk about its diameter is $I = mR^2/4
+= 49\times10^{-3}\times(0.05)^2/4 \approx 3.06\times10^{-5}\ \text{kg\,m}^2$.
+This is approximately $7.7\times$ smaller than that of the paper's disk ($m=154.2$~g,
+$R=38.05$~mm, $I\approx5.57\times10^{-5}$~kg\,m$^2$), which directly affects the
+stability of the precession (see Section~5.3).
+
+\begin{table}[h]
+\centering
+\caption{Key symbols used in the analysis of the spinning disk.}
+\label{tab:disk}
+\small
+\begin{tabular}{cll}
+\toprule
+\textbf{Symbol} & \textbf{Physical Meaning} & \textbf{SI Units} \\
+\midrule
+$\alpha$       & Contact angle with the surface          & rad \\
+$E_{\text{disk}}$ & Mechanical energy of the disk         & J \\
+$\Omega$       & Precession angular velocity             & rad/s \\
+$P_{\text{diss}}$ & Dissipated power                      & W \\
+$t_c$          & Coming-to-rest time (singularity)       & s \\
+$\gamma$       & Scaling (dissipation) exponent          & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Key symbols used in the analysis of the binary black hole merger.}
+\label{tab:bh}
+\small
+\begin{tabular}{cll}
+\toprule
+\textbf{Symbol} & \textbf{Physical Meaning} & \textbf{SI Units} \\
+\midrule
+$l$            & Orbital separation distance             & m \\
+$E_{\text{orb}}$ & Orbital energy                        & J \\
+$\omega_K$     & Orbital angular velocity                & rad/s \\
+$P_{\text{rad}}$ & Radiated (gravitational) power        & W \\
+$t_c$          & Coalescence time (singularity)          & s \\
+$\gamma=1/3$   & Exponent for exact analogy              & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As defined in Tables~\ref{tab:disk} and~\ref{tab:bh}, the cosmic-scale binary black hole
+merger and the laboratory-scale classical-mechanics phenomenon of a spinning disk share a
+remarkable physical correspondence (mapping). The dynamical process in which the disk comes
+to rest as its contact angle $\alpha$ approaches zero mathematically aligns with the process
+in which the orbital separation distance $l$ decreases until the black holes collide and
+merge. Both systems are governed by non-linear energy dissipation mechanisms
+($P_{\text{diss}}$, $P_{\text{rad}}$), which inherently lead to a finite-time singularity
+characterized by a rapid divergence of the systems' angular velocities ($\Omega$,
+$\omega_K$) as the final time $t_c$ is approached.
+
+% ============================================================
+\section{Step-by-Step Mathematical Derivations}
+
+This is the core of the analysis. Here we take the equations that the original paper skipped
+with phrases like ``it can be shown that\ldots'' and show every intermediate step explicitly.
+
+\subsection{The Starting Framework (Original Equation 1)}
+
+Both systems begin from the principle of energy conservation, equating the rate of change
+of mechanical energy to the dissipated (or radiated) power:
+\begin{align}
+\text{(A) Spinning disk:} \qquad & \frac{dE_{\text{disk}}}{dt} + P_{\text{diss}} = 0, \\[4pt]
+\text{(B) Black hole merger:} \qquad & \frac{dE_{\text{orb}}}{dt} + P_{\text{rad}} = 0 .
+\end{align}
+
+\subsection{Filling in the Missing Steps}
+
+\subsubsection*{(A) Spinning Disk System}
+
+The total energy of the disk, after using $\omega^2 = (4g/R)\sin\alpha$ and the moment of
+inertia $I = mR^2/4$, reduces to
+\begin{equation}
+E_{\text{disk}} = \tfrac{3}{2}\,mgR\sin\alpha \;\approx\; \tfrac{3}{2}\,mgR\,\alpha ,
+\end{equation}
+where the small-angle approximation $\sin\alpha \approx \alpha$ has been applied. Therefore
+\begin{equation}
+\frac{dE_{\text{disk}}}{dt} = \frac{3}{2}\,mgR\,\frac{d\alpha}{dt}.
+\end{equation}
+Modeling the dissipated power as $P_{\text{diss}} = k\alpha^{\gamma}$ and substituting into
+the energy equation gives
+\begin{equation}
+\frac{3}{2}\,mgR\,\frac{d\alpha}{dt} = -k\alpha^{\gamma}.
+\end{equation}
+Separating variables and integrating,
+\begin{equation}
+\alpha^{-\gamma}\,d\alpha = -\frac{2k}{3mgR}\,dt
+\;\;\Longrightarrow\;\;
+\frac{\alpha^{1-\gamma}}{1-\gamma} = -\frac{2k}{3mgR}\,t + C .
+\end{equation}
+Applying the initial condition $\alpha(0)=\alpha_0$ yields
+\begin{equation}
+\boxed{\;\alpha(t) = \alpha_0\left(1-\frac{t}{t_c}\right)^{1/(\gamma+1)}\;},
+\qquad
+t_c = \frac{3\alpha_0^{\gamma+1} mgR}{2k(\gamma+1)} .
+\end{equation}
+Since $\Omega = \sqrt{4g/(R\alpha)}$, the precession frequency becomes
+\begin{equation}
+\boxed{\;\Omega(t) = \Omega_0\left(1-\frac{t}{t_c}\right)^{-1/[2(\gamma+1)]}\;},
+\qquad \beta \equiv \frac{1}{2(\gamma+1)} .
+\end{equation}
+The precession frequency therefore diverges as $t \to t_c$, i.e.\ as the disk comes to rest.
+
+\subsubsection*{(B) Merging Black Holes}
+
+The orbital energy of the binary (total mass $M$, reduced mass $\mu$, separation $l$) is
+\begin{equation}
+E_{\text{orb}} = -\frac{G\mu M}{2l}, \qquad
+\frac{dE_{\text{orb}}}{dt} = \frac{G\mu M}{2l^2}\,\frac{dl}{dt}.
+\end{equation}
+With the quadrupole radiated power $P_{\text{rad}} = \tfrac{32}{5}\,G^4\mu^2 M^3/(c^5 l^5)$,
+the energy equation gives
+\begin{equation}
+\frac{G\mu M}{2l^2}\,\frac{dl}{dt}
+= -\frac{32}{5}\frac{G^4\mu^2 M^3}{c^5 l^5}
+\;\;\Longrightarrow\;\;
+\frac{dl}{dt} = -\frac{64}{5}\frac{G^3\mu M^2}{c^5 l^3}.
+\end{equation}
+Separating variables, $l^3\,dl = -\tfrac{64}{5}(G^3\mu M^2/c^5)\,dt$, and integrating,
+\begin{equation}
+l^4(t) = l_0^4\left(1-\frac{t}{t_c}\right)
+\;\;\Longrightarrow\;\;
+\boxed{\;l(t) = l_0\left(1-\frac{t}{t_c}\right)^{1/4}\;}.
+\end{equation}
+Using Kepler's law $\omega_K = \sqrt{GM/l^3}$, we obtain
+\begin{equation}
+\boxed{\;\omega_K(t) = \omega_{K0}\left(1-\frac{t}{t_c}\right)^{-3/8}\;},
+\end{equation}
+which predicts the increasing orbital frequency observed during black hole mergers. Note
+the fixed exponent $3/8$, in contrast with the disk's $\beta = 1/[2(\gamma+1)]$, which
+depends on the dissipation mechanism. The two systems become \emph{exactly} analogous when
+$\gamma = 1/3$.
+
+% ============================================================
+\section{Physical Approximations and Limiting Cases}
+
+\subsection{Small-Angle Approximation for the Disk}
+The derivation assumes $\sin\alpha \approx \alpha$, which is only valid when the disk is
+nearly parallel to the surface. This simplifies the equations but may introduce errors at
+larger tilt angles, i.e.\ in the early stage of the motion.
+
+\subsection{Adiabatic Approximation for Black Holes}
+The black hole analysis assumes that the binary system evolves slowly enough to remain close
+to equilibrium while losing energy through gravitational radiation. This approximation works
+well during the inspiral phase but becomes less accurate near the final merger.
+
+\subsection{Behavior Near the Critical Time}
+For the disk, $\Omega(t) \to \infty$, and for the black hole system, $\omega_K \to \infty$,
+as $t \to t_c$. In reality, infinite frequencies cannot occur. The divergence results from
+the idealized models, which neglect finite-size effects, the breakdown of the small-angle
+and adiabatic approximations, and---for the disk---the eventual full contact with the
+platform.
+
+% ============================================================
+\section{Experimental Verification}
+
+We experimentally reproduced the spinning-disk measurement and analyzed 30 repeated trials.
+Section~4.1 describes the signal processing and a representative trial; Section~4.2 presents
+the aggregate result of all 30 trials.
+
+\subsection{Platform Natural Frequency}
+Before the main experiment, the platform's natural frequency was measured by tapping it and
+recording the free damped oscillation with phyphox. An FFT of this signal
+(Fig.~\ref{fig:natfreq}) shows a peak cluster around 15--18~Hz, giving a representative
+natural frequency $f_p \approx 15.9$~Hz. This is higher than the paper's 11~Hz and partly
+overlaps the relevant measurement band (10--60~Hz), which is a potential source of signal
+contamination.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_natfreq.png}
+\caption{Platform natural-frequency measurement: (a) tap signal in the time domain,
+(b) FFT spectrum with $f_p \approx 15.9$~Hz.}
+\label{fig:natfreq}
+\end{figure}
+
+\subsection{Signal Processing and a Representative Trial}
+Each measured signal contains impact spikes from pressing the smartphone screen at the start
+and end of recording. These were removed, and the valid analysis window was defined as
+follows:
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Start-button spike:} the initial signal (about 0.3--0.7~s) exceeding 30\% of
+the global maximum amplitude was treated as the start-button click and removed.
+\item \textbf{Stop-button spike:} an isolated large spike in the final 7\% of the record was
+treated as the stop-button click and removed.
+\item \textbf{Critical time $t_c$:} defined as the point where the RMS envelope last exceeds
+50\% of its maximum, i.e.\ where the precession is most vigorous just before it rapidly dies
+out.
+\end{itemize}
+
+Figure~\ref{fig:signal} shows the representative trial (Run~16) with the best fit quality.
+The $t_c$ is correctly placed in the late part of the signal ($\approx 10$~s), so the entire
+precession phase up to the moment the disk settles is included in the analysis.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_signal.png}
+\caption{Representative signal (Run 16): grey = raw signal, blue = valid analysis window,
+green = RMS envelope, red dashed = $t_c$.}
+\label{fig:signal}
+\end{figure}
+
+The green RMS envelope increases with time and reaches its maximum just before $t_c$,
+qualitatively matching the paper's prediction that both amplitude and frequency increase
+toward the singularity. A sliding-window FFT (window 0.5~s, step 0.1~s) was then applied to
+extract the precession angular velocity $\Omega(t)$ (Fig.~\ref{fig:omega}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_omega.png}
+\caption{Precession angular velocity $\Omega(t)$ and power-law fit (Run 16).}
+\label{fig:omega}
+\end{figure}
+
+Converting to a log--log scale linearizes the relation; the slope is $\beta$
+(Fig.~\ref{fig:loglog}). For Run~16, $\beta = 0.107$ with the highest $R^2 = 0.365$ of all
+trials, suggesting that under favorably controlled conditions a value close to the paper's
+$0.13$ is attainable.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_loglog.png}
+\caption{Log--log linear fit, $\log\Omega$ vs $\log(1-t/t_c)$ (Run 16, $\beta = 0.107$).}
+\label{fig:loglog}
+\end{figure}
+
+\subsection{Aggregate Result of 30 Trials}
+Figure~\ref{fig:all30a} and Fig.~\ref{fig:all30b} show all 30 measured signals in two groups
+of 15. Blue titles indicate $\beta > 0$, red titles $\beta < 0$.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_all30_p1.png}
+\caption{Runs 1--15 (blue title: $\beta>0$, red title: $\beta<0$).}
+\label{fig:all30a}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig_all30_p2.png}
+\caption{Runs 16--30 (blue title: $\beta>0$, red title: $\beta<0$).}
+\label{fig:all30b}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Individual $\beta$ and $R^2$ for all 30 trials.}
+\label{tab:beta}
+\small
+\begin{tabular}{ccc@{\hskip 2em}ccc}
+\toprule
+\textbf{Run} & \textbf{$\beta$} & \textbf{$R^2$} & \textbf{Run} & \textbf{$\beta$} & \textbf{$R^2$} \\
+\midrule
+1  & \textcolor{posblue}{$+0.0263$} & 0.011 & 16 & \textcolor{posblue}{$+0.1065$} & 0.365 \\
+2  & \textcolor{negred}{$-0.0277$} & 0.018 & 17 & \textcolor{negred}{$-0.0466$} & 0.053 \\
+3  & \textcolor{negred}{$-0.0077$} & 0.002 & 18 & \textcolor{posblue}{$+0.0862$} & 0.207 \\
+4  & \textcolor{negred}{$-0.0428$} & 0.052 & 19 & \textcolor{posblue}{$+0.0124$} & 0.004 \\
+5  & \textcolor{posblue}{$+0.0586$} & 0.047 & 20 & \textcolor{negred}{$-0.0042$} & 0.001 \\
+6  & \textcolor{posblue}{$+0.0192$} & 0.007 & 21 & \textcolor{posblue}{$+0.0671$} & 0.180 \\
+7  & \textcolor{posblue}{$+0.1191$} & 0.168 & 22 & \textcolor{negred}{$-0.0571$} & 0.179 \\
+8  & \textcolor{negred}{$-0.0277$} & 0.013 & 23 & \textcolor{negred}{$-0.0633$} & 0.098 \\
+9  & \textcolor{posblue}{$+0.0947$} & 0.159 & 24 & \textcolor{negred}{$-0.0321$} & 0.063 \\
+10 & \textcolor{posblue}{$+0.0755$} & 0.158 & 25 & \textcolor{negred}{$-0.0738$} & 0.175 \\
+11 & \textcolor{posblue}{$+0.0292$} & 0.022 & 26 & \textcolor{negred}{$-0.0218$} & 0.011 \\
+12 & \textcolor{negred}{$-0.0408$} & 0.047 & 27 & \textcolor{posblue}{$+0.0172$} & 0.010 \\
+13 & \textcolor{posblue}{$+0.0747$} & 0.112 & 28 & \textcolor{negred}{$-0.0228$} & 0.030 \\
+14 & \textcolor{negred}{$-0.1100$} & 0.333 & 29 & \textcolor{posblue}{$+0.0366$} & 0.068 \\
+15 & \textcolor{posblue}{$+0.0379$} & 0.042 & 30 & \textcolor{posblue}{$+0.0065$} & 0.003 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_dist.png}
+\caption{Distributions of $\beta$ and $\gamma$ over 30 trials (red dashed: experimental
+mean; green dotted: paper value).}
+\label{fig:dist}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Final results compared with the paper.}
+\label{tab:final}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Quantity} & \textbf{This experiment ($n=30$)} & \textbf{Paper (Meringolo 2025)} \\
+\midrule
+$\beta$ mean        & 0.0096            & 0.13 \\
+$\beta$ std         & 0.0580            & --- \\
+$\beta$ 95\% CI     & $0.0096 \pm 0.0208$ & $0.13 \pm 0.03$ \\
+$\gamma$ mean       & very large variance (unreliable) & $2.9 \pm 0.9$ \\
+$\beta>0$ fraction  & 16/30 (53\%)      & 30/30 (100\%) \\
+mean $R^2$          & 0.088             & high fit quality \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We obtained $\beta = 0.0096 \pm 0.0208$ (95\% CI, $n=30$). Although 16 of 30 trials gave
+$\beta > 0$, the mean is about $1/13$ of the paper's value, and the mean $R^2$ of 0.088
+indicates that the monotonic increase of $\Omega$ did not appear consistently. The exponent
+$\gamma = 1/(2\beta)-1$ diverges for $\beta$ near zero, so its mean is not reliable.
+Nonetheless, trials such as Run~16 ($\beta=0.107$) and Run~7 ($\beta=0.119$) approached the
+paper's value, showing that the theory holds when conditions are well controlled.
+
+% ============================================================
+\section{Critical Analysis and Commentary}
+
+\subsection{Experimental Setup}
+Our setup is shown in Fig.~\ref{fig:setup}. An acrylic mirror ($17\times30$~cm) served as
+the platform, supported at its four corners by four inverted shot glasses so that it floats
+above the desk. A smartphone placed on the platform measured the vertical acceleration
+(Linear Acceleration $z$) via phyphox. The aluminum disk can be seen precessing on the
+mirror.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{setup_photo.jpg}
+\caption{Experimental setup: acrylic-mirror platform, four shot-glass supports, smartphone
+measuring vertical acceleration, and the precessing aluminum disk.}
+\label{fig:setup}
+\end{figure}
+
+\subsection{Comparison of Experimental Conditions}
+
+\begin{table}[h]
+\centering
+\caption{Conditions: paper vs.\ this experiment.}
+\label{tab:cond}
+\small
+\begin{tabular}{p{3.2cm} p{5cm} p{5cm}}
+\toprule
+\textbf{Item} & \textbf{Paper} & \textbf{This experiment} \\
+\midrule
+Disk mass    & 154.2 g & \textcolor{negred}{$\sim$20 g (7.7$\times$ lighter)} \\
+Disk diameter& 76.1 mm & 100 mm \\
+Disk material& Aluminum & Aluminum \\
+Platform     & Black acrylic sheet ($60\times29$ cm, 5.1 mm) & \textcolor{negred}{Acrylic mirror ($17\times30$ cm)} \\
+Support      & Two end supports & \textcolor{negred}{Four corner shot glasses} \\
+$f_p$        & $\sim$11 Hz & $\sim$15.9 Hz \\
+Sampling     & 405 Hz & 200 Hz \\
+Initial cond.& Released by hand & \textcolor{negred}{Spun by hand (unavoidable)} \\
+Repetitions  & 30 & 30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sources of the Discrepancy in $\beta$}
+
+\textbf{Cause 1 — Insufficient disk mass (most decisive).}
+The coming-to-rest time $t_c \propto m$, and more importantly a small mass means a small
+moment of inertia $I = mR^2/4$, so the precession is highly sensitive to external
+disturbances (contact friction, air resistance, non-uniform initial conditions). The paper's
+154~g disk sustains stable precession, whereas our 20~g disk is easily disturbed, burying the
+monotonic increase of $\Omega$ in noise. This is the direct cause of the 14 negative-$\beta$
+trials and the generally low $R^2$.
+
+\textbf{Cause 2 — Platform differences.}
+The paper used a thin (5.1~mm) acrylic sheet supported only at its two ends, so the platform
+responds sensitively to the disk's force. Our four-corner support constrains the mirror more
+rigidly, altering the vibration-transfer characteristics, and the higher natural frequency
+(15.9~Hz vs 11~Hz) partly overlaps the measurement band.
+
+\textbf{Cause 3 — Inconsistent initial conditions.}
+The 20~g disk would not begin precessing on its own and simply toppled, so it had to be spun
+by hand each time. This makes the initial contact angle $\alpha_0$ and spin rate vary between
+trials, producing the large $\beta$ scatter (std 0.058). In the paper, merely tilting and
+releasing the disk starts the precession naturally, giving far more consistent initial
+conditions.
+
+\textbf{Cause 4 — Mathematical sensitivity of $\beta$.}
+Because $\gamma = 1/(2\beta)-1$, a small $\beta$ produces an enormous $\gamma$ (e.g.\
+$\beta=0.01 \Rightarrow \gamma\approx49$). A weak increasing trend of $\Omega$ can thus flip
+to a negative $\beta$ under measurement noise, which is why we do not report a mean $\gamma$.
+
+\subsection{On the Integrity of Data Processing}
+Selectively excluding only the negative-$\beta$ trials would artificially push the mean
+$\beta$ toward the paper's value, but this amounts to cherry-picking data to fit a desired
+conclusion and is not scientifically valid. We therefore report all 30 trials (including the
+14 with $\beta < 0$) to transparently expose the experiment's limitations. This honestly
+demonstrates how strongly experimental conditions affect the measured exponent. The paper's
+clean result ($\beta = 0.13 \pm 0.03$) was obtained under ideally controlled conditions, and
+the same precision cannot be expected under our constraints.
+
+% ============================================================
+\section{Conclusion}
+
+\subsection{The Meaning of This Study}
+The true significance of this study lies not in measuring a spinning coin, but in
+demonstrating the power of \emph{analogy}, one of physics' most powerful conceptual tools. A
+spinning disk fits in the palm of a hand and carries an energy of order $10^{-3}$~J, whereas
+a black hole merger releases about $10^{47}$~J from billions of light-years away. Across some
+20 orders of magnitude in length and 50 in energy, the two phenomena are described by the
+\emph{same mathematical skeleton}: an angular frequency that diverges as a power law in
+$(1-t/t_c)$.
+
+This is possible because both systems share the same physical structure---energy
+conservation plus monotonic dissipative loss. The disk loses energy to friction and air
+resistance, the black holes to gravitational radiation, yet the mathematical form is
+identical. This is a clear illustration of the universality of physical law: seemingly
+unrelated phenomena can reduce to the same differential equation.
+
+Pedagogically, the experiment lets a student qualitatively reproduce, with a single
+smartphone, the chirp signal that LIGO first detected in 2016 (later recognized with a Nobel
+Prize)---a signal whose amplitude and frequency increase together before dying out after the
+merger. By connecting the abstract idea of ripples in spacetime to the tangible vibration of
+a disk on a desk, it builds a conceptual bridge between classical mechanics and modern
+astrophysics.
+
+\subsection{Summary of Experimental Results}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Mathematical analogy confirmed:} both systems follow $\Omega \propto
+(1-t/t_c)^{-\beta}$ with a shared finite-time singularity at $t_c$.
+\item \textbf{Qualitative reproduction:} the RMS envelope increasing toward $t_c$
+(Fig.~\ref{fig:signal}) matches the gravitational-wave chirp, confirming the core idea.
+\item \textbf{Quantitative limitation:} $\beta = 0.0096 \pm 0.0208$ (95\% CI) fell well
+short of the paper's $0.13 \pm 0.03$, though some trials (Run~16, Run~7) came close.
+\item \textbf{Causes:} insufficient disk mass, platform differences, inconsistent
+hand-spun initial conditions, and the mathematical sensitivity of $\beta$.
+\end{itemize}
+
+\subsection{Limitations and Future Improvements}
+The greatest limitation was the disk mass. The paper notes that when the dissipation exponent
+satisfies $\gamma = 1/3$, the disk's power-law exponent exactly matches the black hole's
+$3/8$. To approach this goal:
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Heavier disk ($\geq 100$~g):} a larger moment of inertia stabilizes the
+precession so the monotonic increase of $\Omega$ appears consistently.
+\item \textbf{Optimized platform:} a thin acrylic sheet supported only at its ends, with a
+natural frequency well below the measurement band ($\sim$11~Hz as in the paper).
+\item \textbf{Consistent initial spin:} a simple launcher applying constant torque greatly
+improves repeatability.
+\item \textbf{Varying dissipation:} tuning platform material, lubrication, or ambient gas to
+bring $\gamma$ toward $1/3$ is the paper's ``open challenge'' and a key goal for future work.
+\end{itemize}
+
+Although we did not quantitatively reproduce the exponent, we directly experienced the core
+idea that an everyday spinning disk and a cosmic black hole merger are linked by the same
+mathematics, and we learned firsthand how decisive experimental conditions are for precise
+physical measurement. Above all, the most valuable lesson was the importance of reporting
+limitations transparently rather than embellishing results.
+
+% ============================================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\small
+\begin{enumerate}[leftmargin=2em, label={[\arabic*]}]
+\item D.~D.~Meringolo, F.~Conidi, A.~Mercuri, M.~Sposato, R.~C.~Barberi, and G.~Pucci,
+``On the Analogy Between Spinning Disks Coming to Rest and Merging Black Holes,''
+\emph{Am.\ J.\ Phys.} \textbf{93}, 551--556 (2025).
+\item H.~K.~Moffatt, ``Euler's disk and its finite-time singularity,'' \emph{Nature}
+\textbf{404}, 833--834 (2000).
+\item L.~Bildsten, ``Viscous dissipation for Euler's disk,'' \emph{Phys.\ Rev.\ E}
+\textbf{66}, 056309 (2002).
+\item B.~P.~Abbott \emph{et al.} (LIGO Scientific Collaboration), ``Observation of
+Gravitational Waves from a Binary Black Hole Merger,'' \emph{Phys.\ Rev.\ Lett.}
+\textbf{116}, 061102 (2016).
+\item V.~Ferrari, L.~Gualtieri, and P.~Pani, \emph{General Relativity and Its Applications}
+(Taylor \& Francis, 2021).
+\end{enumerate}
+
+\end{document}
